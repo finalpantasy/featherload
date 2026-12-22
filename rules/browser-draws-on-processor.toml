@@ -1,0 +1,7 @@
+title = "Hidden browser drawing 3D on the processor"
+programs = ["chrome.exe", "msedge.exe", "chrome-headless-shell.exe", "headless_shell.exe", "chromium.exe"]
+args_all = ["--type=gpu-process"]
+args_any = ["--use-angle=swiftshader", "--use-gl=swiftshader"]
+min_cpu_seconds = 20
+show_launcher = true
+advice = "It was launched with software drawing (SwiftShader). To use the graphics card, remove --disable-gpu, --use-gl/--use-angle=swiftshader and --enable-unsafe-swiftshader, and launch with --headless=new --use-angle=d3d11 (Playwright: channel 'chromium'). Keep software drawing only if a test compares exact pixels."

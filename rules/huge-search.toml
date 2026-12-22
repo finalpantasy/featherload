@@ -1,0 +1,4 @@
+title = "Very large file search"
+programs = ["rg.exe", "grep.exe", "find.exe", "fd.exe", "ugrep.exe", "ag.exe", "du.exe", "findstr.exe"]
+min_cpu_seconds = 60
+advice = "Search a smaller folder, name the file types, and skip build output, model files and chat histories. If the answer is no longer needed, stop it."
