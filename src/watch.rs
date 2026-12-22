@@ -170,7 +170,10 @@ pub fn short(command: &str) -> String {
     // The folders above can hold a person's or a client's name. The last one is enough to find the script.
     let tail = |s: &str| {
         let parts: Vec<&str> = s.split(['/', '\\']).collect();
-        parts[parts.len().saturating_sub(2)..].join("/")
+        let last = parts.len().saturating_sub(1);
+        // A script right in the home folder: the folder above it is the user name.
+        let home = last >= 2 && parts[last - 2].eq_ignore_ascii_case("users");
+        parts[if home { last } else { last.saturating_sub(1) }..].join("/")
     };
     script.map_or(safe.clone(), |s| format!("{safe} {}", tail(s)))
 }
@@ -287,6 +290,7 @@ mod tests {
             assert!(!short(secret).contains("hunter2"), "{}", short(secret));
         }
         assert_eq!(short("node.exe a`b.js"), "node.exe");
+        assert_eq!(short(r"node.exe C:\Users\bob\play.mjs"), "node.exe play.mjs");
         assert_eq!(
             short(r"node.exe C:\Users\bob\client\test\play.mjs"),
             "node.exe test/play.mjs"

@@ -159,7 +159,7 @@ pub fn apply(t: &Target, exe: Option<&str>) -> Result<bool, String> {
         return Ok(false);
     }
     let backup = file.with_extension("json.before-featherload");
-    if exe.is_some() && !old.is_empty() && !backup.exists() {
+    if exe.is_some() && file.exists() && !backup.exists() {
         fs::write(&backup, &old).map_err(|e| e.to_string())?;
     }
     let mut new = serde_json::to_string_pretty(&root).unwrap() + "\n";
@@ -169,7 +169,8 @@ pub fn apply(t: &Target, exe: Option<&str>) -> Result<bool, String> {
     if exe.is_none() {
         match fs::read_to_string(&backup) {
             Ok(saved) => {
-                let was = serde_json::from_str(saved.trim_start_matches('\u{feff}')).unwrap_or(Value::Null);
+                let text = saved.trim_start_matches('\u{feff}').trim();
+                let was = serde_json::from_str(if text.is_empty() { "{}" } else { text }).unwrap_or(Value::Null);
                 if without_empty_lists(was) == without_empty_lists(root) {
                     new = saved;
                     done = true;
@@ -206,9 +207,11 @@ mod tests {
             agent: "claude",
             file: file.clone(),
         };
-        for old in [None, Some("{\"a\":1,\n \"hooks\": {\"PostToolUse\": [ ]}}")] {
-            if let Some(s) = old {
-                fs::write(&file, s).unwrap();
+        // The empty file must come back too. Only a file that `on` created is deleted.
+        for old in [None, Some(""), Some("{\"a\":1,\n \"hooks\": {\"PostToolUse\": [ ]}}")] {
+            match old {
+                Some(s) => fs::write(&file, s).unwrap(),
+                None => assert!(!file.exists()),
             }
             assert!(apply(&t, Some("C:/t/featherload.exe")).unwrap());
             assert!(fs::read_to_string(&file).unwrap().contains(TAG));

@@ -12,6 +12,7 @@ handed over. A log of findings (`found.jsonl`) keeps the rule, the program name 
 without command lines, folders or chat ids.
 
 `featherload on` adds one hook to the settings file of each agent it finds and keeps a backup next to it. `featherload off`
-removes the hook.
+removes the hook. If you changed the settings in between, your changes and the backup both stay. The backup can hold keys, so delete
+it when you no longer need it.
 
 Please report problems through GitHub's private vulnerability reporting on this repository.

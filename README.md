@@ -35,6 +35,8 @@ Windows 10 or 11, 64-bit. You need [Rust](https://rustup.rs) until there are rea
     featherload on
 
 `on` adds one hook to each agent it finds. New chats pick it up. Codex asks once whether it may run the hook.
+If your Windows user name has a space in it, install with `cargo install --path . --root C:\featherload` and run
+`C:\featherload\bin\featherload on`.
 
     featherload status    what your agents cost right now
     featherload rules     what it looks for
