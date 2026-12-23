@@ -5,26 +5,37 @@ other work during every test, so times are noisy. Processor time is much less af
 
 ## Where an hour of processor time went
 
-A recorder logged the processor time of 67,419 processes in one hour. The PC was 97% busy. Our own tests and the recorder used 11% of
-that. They are left out of the shares below. This is one hour with a mix of work, not an average day.
+A recorder logged the processor time of 67,419 processes in one hour. The PC was 97% busy. Our own tests, our own
+searches and the recorder used 12% of that. They are left out of the shares below. This is one hour with a mix of work, not an average day.
 
 | Kind of work | Share |
 |---|---|
-| The user's own programs, tools and tests | 34% |
+| The user's own programs, tools and tests | 35% |
 | Compiling | 16% |
-| **Hidden browsers drawing on the processor** (30 processes) | **10.6%** |
+| **Hidden browsers drawing on the processor**, matched by the rule (8 processes, all from one game's test script) | **7.8%** |
+| Hidden browsers with only `--enable-unsafe-swiftshader`, not matched by the rule (22 processes) | 2.9% |
 | Agent programs | 8% |
-| Node, of which 3.3% test workers and 2.8% type checks | 7% |
+| Node, of which 3.3% test workers and 2.9% type checks | 7% |
 | Windows itself | 6% |
-| **`grep` stuck on slow patterns** (7 processes) | **3.9%** |
-| Shells and small tools (40,041 processes) | 2.9% |
+| **`grep` stuck on slow patterns** (2 processes, one of them nearly all of it) | **2.7%** |
+| Shells and small tools (40,041 processes) | 3.0% |
 | Other searches, of which **1.3%** very large ones (10 processes) | 2.1% |
 
 The rest was smaller items and processes too short or too protected to read.
 
+The rules matched the three bold numbers, about 12% together. That is an upper limit, not a saving: a note only helps later runs, and
+only if the agent acts on it.
+
+### Correction
+
+Until December 22, 2026 this page said the rules covered 16%. Two things were wrong:
+
+- Four of the `grep` runs were our own research and should have been left out.
+- The browser row counted 22 processes that the rule does not match.
+
 ## Do agents act on the note?
 
-Ten fresh Claude Sonnet agents got the same task: find the setting that gives a small browser game a certain score by running its
+The task was built around waste the rules know. Ten fresh Claude Sonnet agents got the same task: find the setting that gives a small browser game a certain score by running its
 play-test. The task did not mention the test script, load or Featherload. Five ran with it on and five with it off, alternating.
 Processor time covers every process working in that agent's folder. The wording of the note and some safety checks changed afterwards.
 All ten finished the task correctly.
@@ -74,4 +85,6 @@ Program start times point towards a smoother PC, but the runs vary too much to c
 - A full day on a real PC with and without it.
 - Whether the trial note about test workers saves anything. Replaying the recorded hour, it would have spoken to 16 of 109 test runs.
 - Live chats in Codex and Antigravity.
+- Whether a line in the agent's instructions would work just as well.
+- Why the end-to-end tests failed in 2 of 9 runs on a PC at about 100% load.
 - Cards with little memory, and PCs without a graphics card.

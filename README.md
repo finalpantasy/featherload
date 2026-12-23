@@ -6,6 +6,9 @@ Run a few agents at once and the PC crawls. A surprising part of that is waste n
 the processor, or a `grep` that has been stuck for an hour. Featherload spots known waste, finds the chat that started it, and
 gives that agent one short note with the cost and the better way. The agent changes its script, so the next runs are light too.
 
+**This is an experiment.** It worked in a small test, but nobody has used it through a normal workday yet. Read
+[what it cannot do](#what-it-cannot-do) before you install it.
+
 It is not a queue and not a process killer. It never stops or changes a command. Its hook adds about 0.02 seconds after
 each one.
 
@@ -23,7 +26,13 @@ Measured on one busy Windows 11 PC (32 threads). Details and limits: [docs/measu
 | The same tests, time to finish | 135 s | 37 s in two runs, one failed. Longer when the PC was full. [Why](docs/measurements.md#the-same-real-tests-both-ways) |
 | Cost of Featherload itself | - | about 0.01 threads, 5 MB, 8 ms of processor time per command |
 
-In one recorded hour on that PC, the waste its rules look for was 16% of all processor time, not counting our own tests.
+The tuning task was built around waste the rules know, so it shows what can happen, not what to expect.
+
+In one recorded hour on that PC, the rules matched about 12% of all processor time, not counting our own work. That is the most it
+could have affected, not a saving. Nearly all of it came from two places: one game's test script (7.8%) and a single stuck `grep`
+(2.7%). If you already know which script is slow, fixing it yourself does the same job.
+
+*Corrected on December 22, 2026: this page first said 16%. [What was wrong](docs/measurements.md#correction).*
 
 ## Install
 
@@ -81,9 +90,13 @@ Nothing leaves your PC. [What it reads and stores](SECURITY.md).
 - Real work stays. Compiling, tests and your own programs were half the load in the recorded hour.
 - Moving a browser to the graphics card uses card memory, about 175 MB each here.
 - Software drawing and the card do not give identical pixels. Keep software drawing for tests that compare pictures.
-- It only knows waste somebody wrote a rule for.
+- It only knows waste somebody wrote a rule for. The browser rule misses hidden browsers that have only
+  `--enable-unsafe-swiftshader`, as 22 busy ones did in the recorded hour.
+- When several helper agents share a chat, the note goes to whichever runs a command next. That may not be the one that caused it.
 - A note arrives after a command ends, or with the next command. The first slow run is still paid for.
-- It depends on the agent acting on the note.
+- It depends on the agent acting on the note. We have not compared it with simply adding a line to your agent instructions.
+- On a PC at about 100% load, the end-to-end tests failed in 2 of 9 runs. We have not found the cause.
+- If your settings file changes while Featherload is on, `off` writes it out again, and very long numbers in it can change.
 - Tested in live chats with Claude Code only. For Codex, finding the chat was checked on live processes. For Codex and
   Antigravity, note delivery follows their documentation and is covered by tests, but no live chat has confirmed it.
 
